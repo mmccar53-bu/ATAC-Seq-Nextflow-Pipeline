@@ -1,0 +1,58 @@
+---
+title: "DiffBind"
+output: html_document
+---
+
+```{r}
+#BiocManager::install('DiffBind')
+#BiocManager::install('rtracklater')
+library(DiffBind)
+library(rtracklayer)
+```
+
+
+```{r}
+treated <- dba.analyze("diffbind_samples.csv")
+```
+
+```{r}
+# Get significant results
+sig_results <- dba.report(treated, th=0.15)
+
+sig_df <- as.data.frame(sig_results)
+
+sig_df$PeakID <- paste0("peak_", seq_len(nrow(sig_df)))
+
+# write FULL table with PeakID
+write.table(
+  sig_df,
+  file = "significant_peaks_full.txt",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE
+)
+
+# write BED using the SAME PeakID
+bed_output <- data.frame(
+  chrom = sig_df$seqnames,
+  chromStart = sig_df$start,
+  chromEnd = sig_df$end,
+  name = sig_df$PeakID,
+  score = round(abs(sig_df$Fold) * 100),
+  strand = sig_df$strand
+)
+
+write.table(
+  bed_output,
+  file = "significant_peaks.bed",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+# Print summary
+cat("Exported", nrow(bed_output), "significant peaks\n")
+cat("Fold-change range:", min(sig_df$Fold), "to", max(sig_df$Fold), "\n")
+cat("FDR range:", min(sig_df$FDR), "to", max(sig_df$FDR), "\n")
+```

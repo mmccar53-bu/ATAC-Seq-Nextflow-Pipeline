@@ -1,0 +1,65 @@
+---
+title: "Figures"
+output: html_document
+---
+
+```{r}
+# Load necessary packages
+library(ggplot2)
+library(dplyr)
+
+# Read your data
+peaks <- read.table("significant_peaks_full.txt", header = TRUE, sep = "\t")
+
+# Create a new column to classify gain/loss
+peaks <- peaks %>%
+  mutate(Accessibility = ifelse(Fold > 0, "Gain", "Loss"))
+
+# Plot histogram for Conc_cDC1
+p <- ggplot(peaks, aes(x = Conc_cDC1, fill = Accessibility)) +
+  geom_histogram(position = "identity", alpha = 0.6, bins = 30) +
+  scale_fill_manual(values = c("Gain" = "steelblue", "Loss" = "firebrick")) +
+  theme_minimal() +
+  labs(
+    title = "cDC1 Accessibility Regions",
+    x = "cDC1 Signal (Conc_cDC1)",
+    y = "Number of Peaks",
+    fill = "Accessibility"
+  )
+
+# Save the plot as a PNG
+ggsave("cDC1_histogram.png", plot = p, width = 8, height = 6, dpi = 300)
+
+```
+
+
+```{r}
+# Load necessary packages
+library(ggplot2)
+library(dplyr)
+
+# Read your data (if not already loaded)
+peaks <- read.table("significant_peaks_full.txt", header = TRUE, sep = "\t")
+
+# Create a new column to classify gain/loss for cDC2
+peaks <- peaks %>%
+  mutate(Accessibility = ifelse(Fold > 0, "Gain", "Loss"))
+
+# Plot histogram for Conc_cDC2
+p2 <- ggplot(peaks, aes(x = Conc_cDC2, fill = Accessibility)) +
+  geom_histogram(position = "identity", alpha = 0.6, bins = 30) +
+  scale_fill_manual(values = c("Gain" = "forestgreen", "Loss" = "orange")) +
+  theme_minimal() +
+  labs(
+    title = "cDC2 Accessibility Regions",
+    x = "cDC2 Signal (Conc_cDC2)",
+    y = "Number of Peaks",
+    fill = "Accessibility"
+  )
+
+
+# Save the plot as a PNG
+ggsave("cDC2_histogram.png", plot = p2, width = 8, height = 6, dpi = 300)
+```
+
+
